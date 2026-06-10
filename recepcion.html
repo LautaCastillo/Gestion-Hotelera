@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Six Seven - Recepcionista</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Poppins', sans-serif; background: #f4f7fc; color: #1e2a36; }
+        .main-header { background-color: #234C63; color: white; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+        .logo { font-size: 1.5rem; font-weight: 600; }
+        .logo span { font-weight: 300; color: #E76F51; }
+        .nav-buttons a { color: white; text-decoration: none; margin-left: 1.5rem; font-weight: 500; transition: 0.3s; }
+        .nav-buttons a:hover { color: #E76F51; }
+        .container { max-width: 1400px; margin: 2rem auto; padding: 0 1.5rem; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(550px, 1fr)); gap: 1.5rem; }
+        .card { background: white; border-radius: 20px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); overflow: hidden; }
+        .card-header { background: #234C63; color: white; padding: 0.8rem 1.2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+        .card-header h2 { font-size: 1.2rem; margin: 0; }
+        .btn { background: #E76F51; border: none; padding: 0.5rem 1rem; border-radius: 40px; color: white; cursor: pointer; font-family: inherit; font-size: 0.8rem; transition: 0.2s; }
+        .btn:hover { transform: scale(1.02); background: #c55a3e; }
+        .btn-secondary { background: #6C8897; }
+        .btn-sm { padding: 0.25rem 0.7rem; font-size: 0.7rem; }
+        .card-body { padding: 1rem; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+        th, td { border: 1px solid #e2e8f0; padding: 0.5rem; text-align: left; }
+        th { background: #eef2f7; }
+        .search-box { display: flex; gap: 0.5rem; margin-bottom: 1rem; align-items: center; }
+        .search-box input { flex: 1; padding: 0.5rem; border-radius: 40px; border: 1px solid #ccc; font-family: inherit; }
+        .modal-overlay { position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: center; z-index: 1000; }
+        .modal { background: white; border-radius: 24px; width: 90%; max-width: 500px; padding: 1.5rem; max-height: 90%; overflow-y: auto; }
+        .modal input, .modal select { width: 100%; padding: 0.5rem; margin: 0.5rem 0 1rem; border: 1px solid #ccc; border-radius: 40px; }
+        .modal-buttons { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1rem; }
+        .hidden { display: none; }
+        .badge { background: #d1fae5; color: #065f46; padding: 0.2rem 0.5rem; border-radius: 20px; font-size: 0.7rem; }
+        @media (max-width: 700px) { .grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <header class="main-header">
+        <div class="logo">GESTIÓN HOTEL <span>SIX SEVEN</span></div>
+        <div class="nav-buttons">
+            <a href="index.html">Inicio</a>
+            <a href="admin.html">Administración</a>
+            <a href="recepcion.html">Recepcionista</a>
+            <a href="gerente.html">Gerente</a>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="grid">
+            <!-- CLIENTES -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>📋 Clientes</h2>
+                    <div>
+                        <button class="btn" id="btnAgregarCliente">+ Agregar</button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="search-box">
+                        <input type="text" id="buscarClienteInput" placeholder="Nombre o email...">
+                        <button class="btn btn-secondary" id="btnBuscarCliente">🔍 Buscar</button>
+                        <button class="btn" id="btnLimpiarCliente">Limpiar</button>
+                    </div>
+                    <div id="clientesTabla"></div>
+                </div>
+            </div>
+            <!-- HABITACIONES -->
+            <div class="card">
+                <div class="card-header"><h2>🏨 Habitaciones</h2></div>
+                <div class="card-body">
+                    <div class="search-box">
+                        <input type="text" id="filtroTipoHab" placeholder="Filtrar por tipo (ej: Simple)">
+                        <button class="btn btn-secondary" id="btnFiltrarHab">Buscar</button>
+                        <button class="btn" id="btnLimpiarHab">Limpiar</button>
+                    </div>
+                    <div id="habitacionesTabla"></div>
+                </div>
+            </div>
+            <!-- RESERVAS -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>📅 Reservas</h2>
+                    <button class="btn" id="btnAgregarReserva">+ Nueva Reserva</button>
+                </div>
+                <div class="card-body"><div id="reservasTabla"></div></div>
+            </div>
+            <!-- CARGOS DIARIOS -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>💰 Cargos Diarios</h2>
+                    <div>
+                        <button class="btn" id="btnAgregarCargo">+ Registrar Consumo</button>
+                        <button class="btn btn-secondary" id="btnFiltrarCargoPorCliente">🔍 Por Cliente</button>
+                    </div>
+                </div>
+                <div class="card-body"><div id="cargosTabla"></div></div>
+            </div>
+            <!-- SERVICIOS Y EVENTOS -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>🛎️ Servicios & Eventos</h2>
+                    <div>
+                        <button class="btn" id="btnContratarServicio">+ Contratar Servicio</button>
+                        <button class="btn" id="btnContratarEvento">+ Contratar Evento</button>
+                    </div>
+                </div>
+                <div class="card-body"><div id="serviciosEventosTabla"></div></div>
+            </div>
+            <!-- PAGOS -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>💵 Pagos</h2>
+                    <button class="btn" id="btnRegistrarPago">+ Registrar Pago</button>
+                </div>
+                <div class="card-body"><div id="pagosTabla"></div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL GENÉRICO -->
+    <div id="modal" class="modal-overlay hidden"><div class="modal"><h3 id="modalTitle"></h3><form id="modalForm"><div id="modalFields"></div><div class="modal-buttons"><button type="button" id="modalCancel" class="btn btn-secondary">Cancelar</button><button type="submit" class="btn">Guardar</button></div></form></div></div>
+
+    <script>
+        // ---------- DATOS UNIFICADOS (misma clave que admin.html) ----------
+        let hotelData = {
+            paises: [], provincias: [], localidades: [],
+            tipos_habitacion: [], habitaciones: [],
+            tipos_servicio: [], tipos_evento: [],
+            formas_pago: [{id:1,descripcion:"Tarjeta Crédito"},{id:2,descripcion:"Efectivo"},{id:3,descripcion:"Transferencia"}],
+            tipos_cargo: [{id:1,nombre:"Comestibles"},{id:2,nombre:"Reparaciones"},{id:3,nombre:"Otros"}],
+            clientes: [], reservas: [], cargos_diarios: [], servicios_contratados: [], eventos_contratados: [], facturas: []
+        };
+
+        function loadData() {
+            const stored = localStorage.getItem("hotelDataHotel");
+            if(stored) {
+                try {
+                    const parsed = JSON.parse(stored);
+                    Object.assign(hotelData, parsed);
+                } catch(e) {}
+            }
+            // Si no hay datos, inicializar con datos de ejemplo (compatibles con admin.html)
+            if(hotelData.clientes.length === 0) {
+                hotelData.clientes = [
+                    {id:1, tipo_doc:"DNI", nro_doc:"44912730", apellido_nombre:"Juan Perez", direccion:"Av. Houssay 143", contacto:"juanperez@gmail.com", estado:"Habilitado", saldo:0},
+                    {id:2, tipo_doc:"DNI", nro_doc:"43213456", apellido_nombre:"Luis Fernandez", direccion:"San Martin 320", contacto:"luisf@mail.com", estado:"Habilitado", saldo:0},
+                    {id:3, tipo_doc:"DNI", nro_doc:"38765432", apellido_nombre:"Ana Diaz", direccion:"Corrientes 1200", contacto:"adiaz@mail.com", estado:"Habilitado", saldo:0}
+                ];
+                hotelData.tipos_habitacion = [
+                    {id:1,nombre:"Matrimonial",valor:50000,capacidad:2,estado:"Habilitado"},
+                    {id:2,nombre:"Doble",valor:55000,capacidad:2,estado:"Habilitado"},
+                    {id:3,nombre:"Simple",valor:35000,capacidad:1,estado:"Habilitado"},
+                    {id:4,nombre:"Suite",valor:120000,capacidad:4,estado:"Habilitado"}
+                ];
+                hotelData.habitaciones = [
+                    {nro:101,id_tipo:3,estado:"Libre",descrip:"Piso 1 vista jardín"},
+                    {nro:102,id_tipo:2,estado:"Ocupada",descrip:"Piso 1 interna"},
+                    {nro:103,id_tipo:1,estado:"Proceso Limpieza",descrip:"Piso 2 renovada"},
+                    {nro:104,id_tipo:4,estado:"Libre",descrip:"Suite con jacuzzi"}
+                ];
+                hotelData.tipos_servicio = [
+                    {id:1,nombre:"Lavandería",precio_x_hora:3500,estado:"Habilitado"},
+                    {id:2,nombre:"Spa",precio_x_hora:8000,estado:"Habilitado"},
+                    {id:3,nombre:"Seguridad",precio_x_hora:1000,estado:"Habilitado"}
+                ];
+                hotelData.tipos_evento = [
+                    {id:1,nombre:"Boda",capacidad_max:200,costo_base:500000,estado:"Habilitado"},
+                    {id:2,nombre:"Congreso",capacidad_max:150,costo_base:300000,estado:"Habilitado"}
+                ];
+                hotelData.reservas = [
+                    {id:1,id_habitacion:101,id_cliente:1,cant_huespedes:2,fecha_ini:"2026-06-03",fecha_fin:"2026-07-04",estado:"ACTIVA",fecha_hora_reg:"2026-06-03 22:56"},
+                    {id:2,id_habitacion:104,id_cliente:2,cant_huespedes:2,fecha_ini:"2026-07-10",fecha_fin:"2026-07-15",estado:"CONFIRMADA",fecha_hora_reg:"2026-06-10 10:00"}
+                ];
+                hotelData.cargos_diarios = [
+                    {id:1,id_tipo_cargo:1,id_cliente:1,fecha:"2026-05-06",monto:500,descripcion:"COCA-COLA 500ML"},
+                    {id:2,id_tipo_cargo:1,id_cliente:1,fecha:"2026-05-07",monto:2000,descripcion:"PAPAS QUENTO"}
+                ];
+                hotelData.servicios_contratados = [
+                    {id:1,id_tipo_servicio:1,id_cliente:1,fecha_solicitud:"2026-04-05",fecha_realizacion:"2026-04-14",horas_utilizadas:1.5,precio_total:5000,estado:"finalizado"}
+                ];
+                hotelData.eventos_contratados = [
+                    {id:1,id_cliente:1,nombre_organizador:"Agustín Fernández",fecha:"2026-04-14",lugar:"Salón Principal",costo_total:100000,nombre_evento:"Workshop IA"}
+                ];
+                hotelData.facturas = [
+                    {id:1,id_cliente:1,id_forma_pago:1,fecha_emision:"2026-04-05",total:100000,estado:"Pagado"},
+                    {id:2,id_cliente:1,id_forma_pago:1,fecha_emision:"2026-05-10",total:55000,estado:"Pendiente"}
+                ];
+                saveData();
+            }
+        }
+        function saveData() { localStorage.setItem("hotelDataHotel", JSON.stringify(hotelData)); }
+        loadData();
+
+        // Helpers
+        function getTipoHabNombre(id) { let t = hotelData.tipos_habitacion.find(th=>th.id==id); return t?t.nombre:"?"; }
+        function getClienteNombre(id) { let c = hotelData.clientes.find(cl=>cl.id==id); return c?c.apellido_nombre:"?"; }
+        function getClienteByIdOrName(text) {
+            let idNum = parseInt(text);
+            if(!isNaN(idNum)) return hotelData.clientes.find(c=>c.id==idNum);
+            return hotelData.clientes.find(c=>c.apellido_nombre.toLowerCase().includes(text.toLowerCase()) || c.contacto.toLowerCase().includes(text.toLowerCase()));
+        }
+        function actualizarSaldoCliente(idCliente) {
+            let totalCargos = 0;
+            hotelData.cargos_diarios.filter(c=>c.id_cliente==idCliente).forEach(c=>totalCargos+=c.monto);
+            hotelData.servicios_contratados.filter(s=>s.id_cliente==idCliente && s.estado!="cancelado").forEach(s=>totalCargos+=s.precio_total);
+            hotelData.eventos_contratados.filter(e=>e.id_cliente==idCliente).forEach(e=>totalCargos+=e.costo_total);
+            hotelData.reservas.filter(r=>r.id_cliente==idCliente && (r.estado=="ACTIVA"||r.estado=="CONFIRMADA")).forEach(r=>{
+                let hab = hotelData.habitaciones.find(h=>h.nro==r.id_habitacion);
+                let tipo = hotelData.tipos_habitacion.find(t=>t.id==hab?.id_tipo);
+                let dias = Math.ceil((new Date(r.fecha_fin)-new Date(r.fecha_ini))/(1000*3600*24));
+                if(tipo && dias>0) totalCargos += tipo.valor * dias;
+            });
+            let totalPagado = hotelData.facturas.filter(f=>f.id_cliente==idCliente && f.estado=="Pagado").reduce((a,f)=>a+f.total,0);
+            let saldo = totalCargos - totalPagado;
+            let cliente = hotelData.clientes.find(c=>c.id==idCliente);
+            if(cliente) cliente.saldo = saldo;
+            saveData();
+        }
+
+        // Renderizados
+        function renderAll() { renderClientes(); renderHabitaciones(); renderReservas(); renderCargos(); renderServiciosEventos(); renderPagos(); }
+        function renderClientes(filtro="") {
+            let html = `<table><thead><tr><th>Cliente</th><th>Contacto</th><th>Saldo</th><th>Acciones</th></tr></thead><tbody>`;
+            hotelData.clientes.forEach(c => {
+                if(filtro && !c.apellido_nombre.toLowerCase().includes(filtro) && !c.contacto.toLowerCase().includes(filtro)) return;
+                html += `<tr>
+                    <td>${c.apellido_nombre} (${c.tipo_doc}: ${c.nro_doc})</td>
+                    <td>${c.contacto}</td>
+                    <td>$${c.saldo||0}</td>
+                    <td><button class="btn btn-sm" onclick="verHistorial(${c.id})">Historial</button>
+                        <button class="btn btn-sm btn-secondary" onclick="editarCliente(${c.id})">Modificar</button></td>
+                </tr>`;
+            });
+            html += `</tbody></table>`;
+            document.getElementById("clientesTabla").innerHTML = html;
+        }
+        window.verHistorial = (idCliente) => {
+            let c = hotelData.clientes.find(c=>c.id==idCliente);
+            let reservas = hotelData.reservas.filter(r=>r.id_cliente==idCliente);
+            let cargos = hotelData.cargos_diarios.filter(cg=>cg.id_cliente==idCliente);
+            let servicios = hotelData.servicios_contratados.filter(s=>s.id_cliente==idCliente);
+            let eventos = hotelData.eventos_contratados.filter(e=>e.id_cliente==idCliente);
+            alert(`Historial de ${c.apellido_nombre}\nReservas: ${reservas.length}\nCargos: $${cargos.reduce((a,c)=>a+c.monto,0)}\nServicios: $${servicios.reduce((a,s)=>a+s.precio_total,0)}\nEventos: $${eventos.reduce((a,e)=>a+e.costo_total,0)}\nSaldo actual: $${c.saldo}`);
+        };
+        window.editarCliente = (id) => {
+            let cliente = hotelData.clientes.find(c=>c.id==id);
+            openModal("Modificar Cliente", [
+                {name:"apellido_nombre", label:"Nombre completo", type:"text", value:cliente.apellido_nombre, required:true},
+                {name:"contacto", label:"Email/Teléfono", type:"text", value:cliente.contacto, required:true},
+                {name:"direccion", label:"Dirección", type:"text", value:cliente.direccion},
+                {name:"tipo_doc", label:"Tipo Documento", type:"select", options:["DNI","CUIL","PASAPORTE"], value:cliente.tipo_doc},
+                {name:"nro_doc", label:"Número Documento", type:"text", value:cliente.nro_doc}
+            ], (data) => {
+                Object.assign(cliente, data);
+                saveData(); renderAll(); closeModal();
+            });
+        };
+        function renderHabitaciones(filtroTipo="") {
+            let html = `<table><thead><tr><th>Nro</th><th>Tipo</th><th>Estado</th><th>Descripción</th></tr></thead><tbody>`;
+            hotelData.habitaciones.forEach(h => {
+                let tipo = getTipoHabNombre(h.id_tipo);
+                if(filtroTipo && !tipo.toLowerCase().includes(filtroTipo)) return;
+                html += `<tr><td>${h.nro}</td><td>${tipo}</td><td>${h.estado}</td><td>${h.descrip||""}</td></tr>`;
+            });
+            html += `</tbody></table>`;
+            document.getElementById("habitacionesTabla").innerHTML = html;
+        }
+        function renderReservas() {
+            let html = `<table><thead><tr><th>ID</th><th>Cliente</th><th>Habitación</th><th>Fechas</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>`;
+            hotelData.reservas.forEach(r => {
+                html += `<tr><td>${r.id}</td><td>${getClienteNombre(r.id_cliente)}</td><td>${r.id_habitacion}</td><td>${r.fecha_ini} a ${r.fecha_fin}</td><td>${r.estado}</td>
+                <td><button class="btn btn-sm" onclick='modificarReserva(${r.id})'>Modificar</button>
+                    <button class="btn btn-sm btn-secondary" onclick='cancelarReserva(${r.id})'>Cancelar</button></td></tr>`;
+            });
+            html += `</tbody></table>`;
+            document.getElementById("reservasTabla").innerHTML = html;
+        }
+        window.modificarReserva = (id) => {
+            let reserva = hotelData.reservas.find(r=>r.id==id);
+            if(!reserva) return;
+            openModal("Modificar Reserva", [
+                {name:"fecha_ini", label:"Fecha inicio", type:"date", value:reserva.fecha_ini, required:true},
+                {name:"fecha_fin", label:"Fecha fin", type:"date", value:reserva.fecha_fin, required:true},
+                {name:"cant_huespedes", label:"Cantidad huéspedes", type:"number", value:reserva.cant_huespedes, required:true},
+                {name:"id_habitacion", label:"Número habitación", type:"number", value:reserva.id_habitacion, required:true},
+                {name:"estado", label:"Estado", type:"select", options:["PENDIENTE","CONFIRMADA","ACTIVA","COMPLETADA","CANCELADA"], value:reserva.estado}
+            ], (data) => {
+                // Validar disponibilidad de la nueva habitación en las nuevas fechas (excluyendo esta reserva)
+                let conflict = hotelData.reservas.some(r => r.id !== id && r.id_habitacion == data.id_habitacion &&
+                    ((data.fecha_ini >= r.fecha_ini && data.fecha_ini < r.fecha_fin) ||
+                     (data.fecha_fin > r.fecha_ini && data.fecha_fin <= r.fecha_fin) ||
+                     (data.fecha_ini <= r.fecha_ini && data.fecha_fin >= r.fecha_fin)));
+                if(conflict) { alert("La habitación no está disponible en esas fechas"); return; }
+                Object.assign(reserva, data);
+                saveData(); renderAll(); closeModal();
+            });
+        };
+        window.cancelarReserva = (id) => { if(confirm("¿Cancelar reserva?")) { let res = hotelData.reservas.find(r=>r.id==id); if(res) res.estado="CANCELADA"; saveData(); renderAll(); } };
+        function renderCargos(filtroCliente=null) {
+            let cargos = hotelData.cargos_diarios;
+            if(filtroCliente) cargos = cargos.filter(c=>c.id_cliente==filtroCliente);
+            let html = `<table><thead><tr><th>Descripción</th><th>Monto</th><th>Fecha</th><th>Cliente</th></tr></thead><tbody>`;
+            cargos.forEach(c => {
+                html += `<td><td>${c.descripcion}</td><td>$${c.monto}</td><td>${c.fecha}</td><td>${getClienteNombre(c.id_cliente)}</td></tr>`;
+            });
+            html += `</tbody></table>`;
+            document.getElementById("cargosTabla").innerHTML = html;
+        }
+        function renderServiciosEventos() {
+            let servicios = hotelData.servicios_contratados.map(s => {
+                let serv = hotelData.tipos_servicio.find(ts=>ts.id==s.id_tipo_servicio);
+                return {tipo:"Servicio", nombre:serv?.nombre, cliente:getClienteNombre(s.id_cliente), precio:s.precio_total, fecha:s.fecha_solicitud};
+            });
+            let eventos = hotelData.eventos_contratados.map(e => {
+                return {tipo:"Evento", nombre:e.nombre_evento, cliente:getClienteNombre(e.id_cliente), precio:e.costo_total, fecha:e.fecha};
+            });
+            let combinados = [...servicios, ...eventos];
+            let html = `<table><thead><tr><th>Tipo</th><th>Nombre</th><th>Cliente</th><th>Monto</th><th>Fecha</th></tr></thead><tbody>`;
+            combinados.forEach(item => {
+                html += `<tr><td>${item.tipo}</td><td>${item.nombre}</td><td>${item.cliente}</td><td>$${item.precio}</td><td>${item.fecha}</td></tr>`;
+            });
+            html += `</tbody></table>`;
+            document.getElementById("serviciosEventosTabla").innerHTML = html;
+        }
+        function renderPagos() {
+            let html = `<table><thead><tr><th>Factura ID</th><th>Cliente</th><th>Monto</th><th>Estado</th></tr></thead><tbody>`;
+            hotelData.facturas.forEach(f => {
+                html += `<tr><td>${f.id}</td><td>${getClienteNombre(f.id_cliente)}</td><td>$${f.total}</td><td>${f.estado}</td></tr>`;
+            });
+            html += `</tbody><table>`;
+            document.getElementById("pagosTabla").innerHTML = html;
+        }
+
+        // Botones y eventos corregidos
+        document.getElementById("btnAgregarCliente").onclick = () => {
+            openModal("Agregar Cliente", [
+                {name:"apellido_nombre", label:"Nombre completo", type:"text", required:true},
+                {name:"contacto", label:"Email/Teléfono", type:"text", required:true},
+                {name:"direccion", label:"Dirección", type:"text"},
+                {name:"tipo_doc", label:"Tipo Documento", type:"select", options:["DNI","CUIL","PASAPORTE"]},
+                {name:"nro_doc", label:"Número Documento", type:"text"}
+            ], (data) => {
+                let newId = Math.max(...hotelData.clientes.map(c=>c.id),0)+1;
+                hotelData.clientes.push({id:newId, ...data, estado:"Habilitado", saldo:0});
+                saveData(); renderAll(); closeModal();
+            });
+        };
+        document.getElementById("btnBuscarCliente").onclick = () => {
+            let filtro = document.getElementById("buscarClienteInput").value.toLowerCase();
+            renderClientes(filtro);
+        };
+        document.getElementById("btnLimpiarCliente").onclick = () => {
+            document.getElementById("buscarClienteInput").value = "";
+            renderClientes();
+        };
+        document.getElementById("btnFiltrarHab").onclick = () => renderHabitaciones(document.getElementById("filtroTipoHab").value.toLowerCase());
+        document.getElementById("btnLimpiarHab").onclick = () => { document.getElementById("filtroTipoHab").value=""; renderHabitaciones(); };
+        document.getElementById("btnAgregarReserva").onclick = () => {
+            openModal("Nueva Reserva", [
+                {name:"cliente", label:"Cliente (nombre o ID)", type:"text", required:true},
+                {name:"fecha_ini", label:"Fecha inicio (YYYY-MM-DD)", type:"date", required:true},
+                {name:"fecha_fin", label:"Fecha fin (YYYY-MM-DD)", type:"date", required:true},
+                {name:"cant_huespedes", label:"Cantidad huéspedes", type:"number", required:true},
+                {name:"id_habitacion", label:"Nro habitación", type:"number", required:true}
+            ], (data) => {
+                let cliente = getClienteByIdOrName(data.cliente);
+                if(!cliente) { alert("Error. Necesario vincular a un cliente existente"); return; }
+                let hab = hotelData.habitaciones.find(h=>h.nro==data.id_habitacion);
+                if(!hab) { alert("Habitación no existe"); return; }
+                // Verificar disponibilidad
+                let conflict = hotelData.reservas.some(r => r.id_habitacion == data.id_habitacion &&
+                    ((data.fecha_ini >= r.fecha_ini && data.fecha_ini < r.fecha_fin) ||
+                     (data.fecha_fin > r.fecha_ini && data.fecha_fin <= r.fecha_fin) ||
+                     (data.fecha_ini <= r.fecha_ini && data.fecha_fin >= r.fecha_fin)));
+                if(conflict) { alert("La habitación no está disponible en esas fechas"); return; }
+                let newId = Math.max(...hotelData.reservas.map(r=>r.id),0)+1;
+                let reserva = {
+                    id:newId, id_cliente:cliente.id, id_habitacion:data.id_habitacion,
+                    cant_huespedes:data.cant_huespedes, fecha_ini:data.fecha_ini, fecha_fin:data.fecha_fin,
+                    estado:"PENDIENTE", fecha_hora_reg:new Date().toLocaleString()
+                };
+                hotelData.reservas.push(reserva);
+                actualizarSaldoCliente(cliente.id);
+                saveData(); renderAll(); closeModal();
+            });
+        };
+        document.getElementById("btnAgregarCargo").onclick = () => {
+            openModal("Registrar Cargo", [
+                {name:"cliente", label:"Cliente (nombre o ID)", type:"text", required:true},
+                {name:"descripcion", label:"Descripción", type:"text", required:true},
+                {name:"monto", label:"Monto", type:"number", required:true},
+                {name:"fecha", label:"Fecha", type:"date", required:true}
+            ], (data) => {
+                let cliente = getClienteByIdOrName(data.cliente);
+                if(!cliente) { alert("Error. Necesario vincular a un cliente existente"); return; }
+                let newId = hotelData.cargos_diarios.length+1;
+                hotelData.cargos_diarios.push({
+                    id:newId, id_tipo_cargo:1, id_cliente:cliente.id,
+                    fecha:data.fecha, monto:parseFloat(data.monto), descripcion:data.descripcion
+                });
+                actualizarSaldoCliente(cliente.id);
+                saveData(); renderAll(); closeModal();
+            });
+        };
+        document.getElementById("btnFiltrarCargoPorCliente").onclick = () => {
+            let nombre = prompt("Ingrese nombre del cliente para filtrar cargos:");
+            if(nombre){
+                let cliente = hotelData.clientes.find(c=>c.apellido_nombre.toLowerCase().includes(nombre.toLowerCase()));
+                if(cliente) renderCargos(cliente.id);
+                else alert("Cliente no encontrado");
+            }
+        };
+        document.getElementById("btnContratarServicio").onclick = () => {
+            let tiposServ = hotelData.tipos_servicio.filter(ts=>ts.estado=="Habilitado").map(ts=>`${ts.id}:${ts.nombre}`);
+            if(tiposServ.length===0) { alert("No hay tipos de servicio habilitados. Vaya a Administración para crearlos."); return; }
+            openModal("Contratar Servicio", [
+                {name:"cliente", label:"Cliente (nombre o ID)", type:"text", required:true},
+                {name:"id_tipo_servicio", label:"Tipo Servicio", type:"select", options:tiposServ},
+                {name:"fecha_solicitud", label:"Fecha solicitud", type:"date", required:true},
+                {name:"horas", label:"Horas", type:"number", required:true}
+            ], (data) => {
+                let cliente = getClienteByIdOrName(data.cliente);
+                if(!cliente) { alert("Error. Necesario vincular a un cliente existente"); return; }
+                let tipoId = parseInt(data.id_tipo_servicio.split(":")[0]);
+                let tipoServ = hotelData.tipos_servicio.find(ts=>ts.id==tipoId);
+                let precioTotal = tipoServ.precio_x_hora * data.horas;
+                let newId = hotelData.servicios_contratados.length+1;
+                hotelData.servicios_contratados.push({
+                    id:newId, id_tipo_servicio:tipoServ.id, id_cliente:cliente.id,
+                    fecha_solicitud:data.fecha_solicitud, horas_utilizadas:data.horas,
+                    precio_total:precioTotal, estado:"contratado"
+                });
+                actualizarSaldoCliente(cliente.id);
+                saveData(); renderAll(); closeModal();
+            });
+        };
+        document.getElementById("btnContratarEvento").onclick = () => {
+            let tiposEv = hotelData.tipos_evento.filter(te=>te.estado=="Habilitado").map(te=>`${te.id}:${te.nombre}`);
+            if(tiposEv.length===0) { alert("No hay tipos de evento habilitados. Vaya a Administración para crearlos."); return; }
+            openModal("Contratar Evento", [
+                {name:"cliente", label:"Cliente (nombre o ID)", type:"text", required:true},
+                {name:"id_tipo_evento", label:"Tipo Evento", type:"select", options:tiposEv},
+                {name:"fecha", label:"Fecha", type:"date", required:true},
+                {name:"nombre_evento", label:"Nombre evento (opcional)", type:"text"}
+            ], (data) => {
+                let cliente = getClienteByIdOrName(data.cliente);
+                if(!cliente) { alert("Error. Necesario vincular a un cliente existente"); return; }
+                let tipoId = parseInt(data.id_tipo_evento.split(":")[0]);
+                let tipoEv = hotelData.tipos_evento.find(te=>te.id==tipoId);
+                let newId = hotelData.eventos_contratados.length+1;
+                hotelData.eventos_contratados.push({
+                    id:newId, id_cliente:cliente.id,
+                    nombre_evento:data.nombre_evento || tipoEv.nombre,
+                    fecha:data.fecha, lugar:"Salón", costo_total:tipoEv.costo_base,
+                    nombre_organizador:cliente.apellido_nombre
+                });
+                actualizarSaldoCliente(cliente.id);
+                saveData(); renderAll(); closeModal();
+            });
+        };
+        document.getElementById("btnRegistrarPago").onclick = () => {
+            openModal("Registrar Pago", [
+                {name:"cliente", label:"Cliente (nombre o ID)", type:"text", required:true},
+                {name:"monto", label:"Monto a pagar", type:"number", required:true},
+                {name:"id_forma_pago", label:"Forma de pago", type:"select", options:hotelData.formas_pago.map(fp=>`${fp.id}:${fp.descripcion}`)}
+            ], (data) => {
+                let cliente = getClienteByIdOrName(data.cliente);
+                if(!cliente) { alert("Error. Necesario vincular a un cliente existente"); return; }
+                let facturaPendiente = hotelData.facturas.find(f=>f.id_cliente==cliente.id && f.estado=="Pendiente");
+                if(facturaPendiente) {
+                    facturaPendiente.estado = "Pagado";
+                    facturaPendiente.total = parseFloat(data.monto);
+                } else {
+                    let newId = hotelData.facturas.length+1;
+                    hotelData.facturas.push({
+                        id:newId, id_cliente:cliente.id,
+                        id_forma_pago:parseInt(data.id_forma_pago.split(":")[0]),
+                        fecha_emision:new Date().toISOString().slice(0,10),
+                        total:parseFloat(data.monto), estado:"Pagado"
+                    });
+                }
+                actualizarSaldoCliente(cliente.id);
+                saveData(); renderAll(); closeModal();
+            });
+        };
+
+        // Modal helper mejorado
+        let currentSubmitHandler = null;
+        function openModal(title, fields, onSubmit) {
+            const modal = document.getElementById("modal");
+            const modalTitle = document.getElementById("modalTitle");
+            const modalFields = document.getElementById("modalFields");
+            modalTitle.innerText = title;
+            modalFields.innerHTML = "";
+            fields.forEach(f => {
+                let div = document.createElement("div");
+                let label = document.createElement("label");
+                label.innerText = f.label || f.name;
+                let input;
+                if(f.type === "select") {
+                    input = document.createElement("select");
+                    f.options.forEach(opt => {
+                        let option = document.createElement("option");
+                        let val = opt.split(":")[0];
+                        let text = opt;
+                        option.value = val;
+                        option.innerText = text;
+                        if(f.value && f.value == val) option.selected = true;
+                        input.appendChild(option);
+                    });
+                } else {
+                    input = document.createElement("input");
+                    input.type = f.type || "text";
+                    if(f.value !== undefined) input.value = f.value;
+                    if(f.placeholder) input.placeholder = f.placeholder;
+                }
+                input.name = f.name;
+                if(f.required) input.required = true;
+                div.appendChild(label);
+                div.appendChild(input);
+                modalFields.appendChild(div);
+            });
+            modal.classList.remove("hidden");
+            const form = document.getElementById("modalForm");
+            const cancel = document.getElementById("modalCancel");
+            if(currentSubmitHandler) form.removeEventListener("submit", currentSubmitHandler);
+            currentSubmitHandler = (e) => {
+                e.preventDefault();
+                let data = {};
+                fields.forEach(f => {
+                    let input = document.querySelector(`[name="${f.name}"]`);
+                    if(input) data[f.name] = input.value;
+                });
+                onSubmit(data);
+                form.removeEventListener("submit", currentSubmitHandler);
+                closeModal();
+            };
+            form.addEventListener("submit", currentSubmitHandler);
+            cancel.onclick = () => closeModal();
+        }
+        function closeModal() { document.getElementById("modal").classList.add("hidden"); }
+
+        renderAll();
+    </script>
+</body>
+</html>

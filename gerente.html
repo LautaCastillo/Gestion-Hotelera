@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Six Seven - Gerente / Reportes</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Poppins', sans-serif; background: #f4f7fc; color: #1e2a36; }
+        .main-header { background-color: #234C63; color: white; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+        .logo { font-size: 1.5rem; font-weight: 600; }
+        .logo span { font-weight: 300; color: #E76F51; }
+        .nav-buttons a { color: white; text-decoration: none; margin-left: 1.5rem; font-weight: 500; transition: 0.3s; }
+        .nav-buttons a:hover { color: #E76F51; }
+        .container { max-width: 1400px; margin: 2rem auto; padding: 0 1.5rem; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(550px, 1fr)); gap: 1.5rem; }
+        .card { background: white; border-radius: 20px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); overflow: hidden; }
+        .card-header { background: #234C63; color: white; padding: 0.8rem 1.2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+        .card-header h2 { font-size: 1.2rem; margin: 0; }
+        .card-body { padding: 1rem; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+        th, td { border: 1px solid #e2e8f0; padding: 0.5rem; text-align: left; }
+        th { background: #eef2f7; }
+        .btn { background: #E76F51; border: none; padding: 0.5rem 1rem; border-radius: 40px; color: white; cursor: pointer; font-family: inherit; font-size: 0.8rem; transition: 0.2s; }
+        .btn:hover { transform: scale(1.02); background: #c55a3e; }
+        .btn-secondary { background: #6C8897; }
+        .filter-box { display: flex; gap: 0.5rem; margin-bottom: 1rem; align-items: center; flex-wrap: wrap; }
+        .filter-box input { padding: 0.5rem; border-radius: 40px; border: 1px solid #ccc; font-family: inherit; }
+        .chart-container { max-width: 100%; margin: 1rem 0; }
+        canvas { max-height: 300px; width: 100% !important; }
+        .ranking-item { display: flex; justify-content: space-between; padding: 0.5rem; border-bottom: 1px solid #eee; }
+        .ranking-number { font-weight: bold; color: #E76F51; width: 40px; }
+        .total-card { background: #eef2f7; padding: 0.8rem; border-radius: 12px; margin-bottom: 1rem; text-align: center; }
+        .total-card h4 { font-size: 1rem; margin-bottom: 0.3rem; }
+        .total-card span { font-size: 1.3rem; font-weight: bold; color: #234C63; }
+        .selector-cliente { display: flex; gap: 1rem; margin-bottom: 1rem; align-items: center; flex-wrap: wrap; }
+        .selector-cliente select { flex: 1; padding: 0.5rem; border-radius: 40px; border: 1px solid #ccc; font-family: inherit; }
+        @media (max-width: 700px) { .grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <header class="main-header">
+        <div class="logo">GESTIÓN HOTEL <span>SIX SEVEN</span></div>
+        <div class="nav-buttons">
+            <a href="index.html">Inicio</a>
+            <a href="admin.html">Administración</a>
+            <a href="recepcion.html">Recepcionista</a>
+            <a href="gerente.html">Gerente</a>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="grid">
+            <!-- REPORTE DE INGRESOS -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>💰 Reporte de Ingresos</h2>
+                </div>
+                <div class="card-body">
+                    <div class="filter-box">
+                        <label>Desde:</label>
+                        <input type="date" id="fechaDesde" value="2025-01-01">
+                        <label>Hasta:</label>
+                        <input type="date" id="fechaHasta">
+                        <button class="btn" id="btnActualizarIngresos">Actualizar</button>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="ingresosChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- OCUPACIÓN DE HABITACIONES (RANKING) -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>🏨 Ranking de Habitaciones más usadas</h2>
+                </div>
+                <div class="card-body">
+                    <div id="rankingHabitaciones"></div>
+                </div>
+            </div>
+
+            <!-- PAGOS PENDIENTES -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>📋 Pagos Pendientes por Cobrar</h2>
+                </div>
+                <div class="card-body">
+                    <div class="total-card" id="totalPendientes"></div>
+                    <div id="detallePendientes"></div>
+                </div>
+            </div>
+
+            <!-- HISTORIAL DE CLIENTE -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>👤 Historial de Cliente</h2>
+                </div>
+                <div class="card-body">
+                    <div class="selector-cliente">
+                        <select id="selectorCliente">
+                            <option value="">-- Seleccione un cliente --</option>
+                        </select>
+                        <button class="btn" id="btnVerHistorial">Ver Historial</button>
+                    </div>
+                    <div id="historialCliente"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ---------- CARGA DE DATOS DESDE localStorage (clave hotelDataAdmin) ----------
+        let hotelData = {
+            tipos_habitacion: [], habitaciones: [], tipos_servicio: [], tipos_evento: [],
+            clientes: [], reservas: [], cargos_diarios: [], servicios_contratados: [], eventos_contratados: [], facturas: []
+        };
+
+        function loadData() {
+            const stored = localStorage.getItem("hotelDataAdmin");
+            if(stored) {
+                try {
+                    const parsed = JSON.parse(stored);
+                    Object.assign(hotelData, parsed);
+                } catch(e) { console.error(e); }
+            }
+            // Si no hay datos, inicializar con datos de ejemplo mínimos para pruebas
+            if(hotelData.clientes.length === 0) {
+                hotelData.clientes = [
+                    {id:1, apellido_nombre:"Juan Perez", contacto:"juan@mail.com"},
+                    {id:2, apellido_nombre:"Luis Fernandez", contacto:"luis@mail.com"}
+                ];
+                hotelData.tipos_habitacion = [
+                    {id:1, nombre:"Simple", valor:35000},
+                    {id:2, nombre:"Doble", valor:55000}
+                ];
+                hotelData.habitaciones = [
+                    {nro:101, id_tipo:1, estado:"Libre"},
+                    {nro:102, id_tipo:2, estado:"Ocupada"}
+                ];
+                hotelData.reservas = [
+                    {id:1, id_cliente:1, id_habitacion:101, fecha_ini:"2026-06-01", fecha_fin:"2026-06-05", estado:"COMPLETADA"},
+                    {id:2, id_cliente:2, id_habitacion:102, fecha_ini:"2026-06-10", fecha_fin:"2026-06-15", estado:"ACTIVA"}
+                ];
+                hotelData.cargos_diarios = [
+                    {id:1, id_cliente:1, monto:500, fecha:"2026-06-02", descripcion:"Coca"},
+                    {id:2, id_cliente:1, monto:2000, fecha:"2026-06-03", descripcion:"Pizza"}
+                ];
+                hotelData.servicios_contratados = [
+                    {id:1, id_cliente:1, id_tipo_servicio:1, precio_total:3500, fecha_solicitud:"2026-06-01", estado:"finalizado"}
+                ];
+                hotelData.tipos_servicio = [{id:1, nombre:"Lavandería", precio_x_hora:3500}];
+                hotelData.eventos_contratados = [
+                    {id:1, id_cliente:2, costo_total:100000, fecha:"2026-06-12", nombre_evento:"Boda"}
+                ];
+                hotelData.tipos_evento = [{id:1, nombre:"Boda", costo_base:100000}];
+                hotelData.facturas = [
+                    {id:1, id_cliente:1, total:5000, estado:"Pagado"},
+                    {id:2, id_cliente:2, total:100000, estado:"Pendiente"}
+                ];
+                saveData();
+            }
+        }
+        function saveData() { localStorage.setItem("hotelDataAdmin", JSON.stringify(hotelData)); }
+        loadData();
+
+        // Helpers
+        function getTipoHabNombre(id_tipo) {
+            let t = hotelData.tipos_habitacion.find(th => th.id == id_tipo);
+            return t ? t.nombre : "?";
+        }
+        function getClienteNombre(id) {
+            let c = hotelData.clientes.find(cl => cl.id == id);
+            return c ? c.apellido_nombre : "?";
+        }
+
+        // Calcular ingresos totales por categoría en un período
+        function calcularIngresosPorPeriodo(fechaDesde, fechaHasta) {
+            let desde = new Date(fechaDesde);
+            let hasta = new Date(fechaHasta);
+            hasta.setHours(23,59,59,999);
+            
+            let ingresos = { reservas: 0, servicios: 0, eventos: 0, consumos: 0 };
+            
+            // Ingresos por reservas/habitaciones (solo reservas completadas o confirmadas en el período)
+            hotelData.reservas.forEach(res => {
+                let fechaRes = new Date(res.fecha_ini);
+                if (fechaRes >= desde && fechaRes <= hasta && (res.estado === "COMPLETADA" || res.estado === "ACTIVA" || res.estado === "CONFIRMADA")) {
+                    let hab = hotelData.habitaciones.find(h => h.nro == res.id_habitacion);
+                    let tipo = hotelData.tipos_habitacion.find(t => t.id == hab?.id_tipo);
+                    if (tipo) {
+                        let dias = Math.ceil((new Date(res.fecha_fin) - new Date(res.fecha_ini)) / (1000*3600*24));
+                        if (dias > 0) ingresos.reservas += tipo.valor * dias;
+                    }
+                }
+            });
+            
+            // Consumos diarios
+            hotelData.cargos_diarios.forEach(cargo => {
+                let fechaCargo = new Date(cargo.fecha);
+                if (fechaCargo >= desde && fechaCargo <= hasta) {
+                    ingresos.consumos += cargo.monto;
+                }
+            });
+            
+            // Servicios contratados
+            hotelData.servicios_contratados.forEach(serv => {
+                let fechaServ = new Date(serv.fecha_solicitud);
+                if (fechaServ >= desde && fechaServ <= hasta && serv.estado !== "cancelado") {
+                    ingresos.servicios += serv.precio_total;
+                }
+            });
+            
+            // Eventos contratados
+            hotelData.eventos_contratados.forEach(ev => {
+                let fechaEv = new Date(ev.fecha);
+                if (fechaEv >= desde && fechaEv <= hasta) {
+                    ingresos.eventos += ev.costo_total;
+                }
+            });
+            
+            return ingresos;
+        }
+
+        // Renderizar gráfico de ingresos
+        let ingresosChart = null;
+        function renderGraficoIngresos() {
+            let desde = document.getElementById("fechaDesde").value;
+            let hasta = document.getElementById("fechaHasta").value;
+            if (!hasta) hasta = new Date().toISOString().slice(0,10);
+            document.getElementById("fechaHasta").value = hasta;
+            const ingresos = calcularIngresosPorPeriodo(desde, hasta);
+            const ctx = document.getElementById('ingresosChart').getContext('2d');
+            if (ingresosChart) ingresosChart.destroy();
+            ingresosChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Reservas/Habitaciones', 'Servicios', 'Eventos', 'Consumos Diarios'],
+                    datasets: [{
+                        label: `Ingresos (${desde} al ${hasta})`,
+                        data: [ingresos.reservas, ingresos.servicios, ingresos.eventos, ingresos.consumos],
+                        backgroundColor: ['#234C63', '#6C8897', '#E76F51', '#F4A261'],
+                        borderRadius: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: { position: 'top' },
+                        tooltip: { callbacks: { label: (ctx) => `$${ctx.raw.toLocaleString()}` } }
+                    },
+                    scales: { y: { ticks: { callback: (val) => '$'+val.toLocaleString() } } }
+                }
+            });
+        }
+
+        // Ranking de habitaciones más usadas (basado en cantidad de reservas completadas/activas)
+        function renderRankingHabitaciones() {
+            let uso = new Map(); // key: nro_habitacion, value: {nro, tipo, cantReservas, totalDias}
+            hotelData.reservas.forEach(res => {
+                if (res.estado === "CANCELADA") return;
+                let hab = hotelData.habitaciones.find(h => h.nro == res.id_habitacion);
+                if (!hab) return;
+                let tipo = getTipoHabNombre(hab.id_tipo);
+                let dias = Math.ceil((new Date(res.fecha_fin) - new Date(res.fecha_ini)) / (1000*3600*24));
+                if (uso.has(res.id_habitacion)) {
+                    let item = uso.get(res.id_habitacion);
+                    item.cantReservas++;
+                    item.totalDias += dias;
+                } else {
+                    uso.set(res.id_habitacion, { nro: res.id_habitacion, tipo, cantReservas: 1, totalDias: dias });
+                }
+            });
+            let ranking = Array.from(uso.values()).sort((a,b) => b.cantReservas - a.cantReservas || b.totalDias - a.totalDias);
+            let html = `<table class="ranking-table">`;
+            html += `<thead><tr><th>#</th><th>Habitación</th><th>Tipo</th><th>Reservas</th><th>Días ocupada</th></tr></thead><tbody>`;
+            ranking.forEach((item, idx) => {
+                html += `<tr>
+                            <td>${idx+1}</td>
+                            <td>${item.nro}</td>
+                            <td>${item.tipo}</td>
+                            <td>${item.cantReservas}</td>
+                            <td>${item.totalDias}</td>
+                         </tr>`;
+            });
+            html += `</tbody></table>`;
+            if (ranking.length === 0) html = "<p>No hay datos de ocupación aún.</p>";
+            document.getElementById("rankingHabitaciones").innerHTML = html;
+        }
+
+        // Pagos pendientes: total por cobrar de cada categoría (facturas pendientes + consumos no facturados)
+        function calcularPendientes() {
+            // Facturas pendientes
+            let facturasPendientes = hotelData.facturas.filter(f => f.estado === "Pendiente");
+            let totalFacturas = facturasPendientes.reduce((acc,f) => acc + f.total, 0);
+            
+            // Consumos no facturados (cargos diarios no incluidos en facturas pagadas)
+            let consumosNoFacturados = hotelData.cargos_diarios.filter(c => {
+                // Si existe alguna factura pagada que cubra? Simplificado: todos los cargos no están en facturas pagadas (se asume que al pagar se crea factura)
+                let facturaAsociada = hotelData.facturas.some(f => f.id_cliente === c.id_cliente && f.estado === "Pagado");
+                return !facturaAsociada;
+            }).reduce((acc,c) => acc + c.monto, 0);
+            
+            // Servicios pendientes (contratados pero no pagados)
+            let serviciosPendientes = hotelData.servicios_contratados.filter(s => {
+                let factura = hotelData.facturas.some(f => f.id_cliente === s.id_cliente && f.estado === "Pagado");
+                return !factura && s.estado !== "cancelado";
+            }).reduce((acc,s) => acc + s.precio_total, 0);
+            
+            // Eventos pendientes
+            let eventosPendientes = hotelData.eventos_contratados.filter(e => {
+                let factura = hotelData.facturas.some(f => f.id_cliente === e.id_cliente && f.estado === "Pagado");
+                return !factura;
+            }).reduce((acc,e) => acc + e.costo_total, 0);
+            
+            // Reservas pendientes (no pagadas) - estimado simplificado: reservas activas/confirmadas cuyo monto no esté facturado
+            let reservasPendientes = 0;
+            hotelData.reservas.forEach(res => {
+                if (res.estado !== "CANCELADA" && res.estado !== "COMPLETADA") {
+                    let hab = hotelData.habitaciones.find(h => h.nro == res.id_habitacion);
+                    let tipo = hotelData.tipos_habitacion.find(t => t.id == hab?.id_tipo);
+                    if (tipo) {
+                        let dias = Math.ceil((new Date(res.fecha_fin) - new Date(res.fecha_ini)) / (1000*3600*24));
+                        let monto = tipo.valor * dias;
+                        let facturado = hotelData.facturas.some(f => f.id_cliente === res.id_cliente && f.estado === "Pagado" && f.total >= monto);
+                        if (!facturado) reservasPendientes += monto;
+                    }
+                }
+            });
+            
+            return { reservas: reservasPendientes, servicios: serviciosPendientes, eventos: eventosPendientes, consumos: consumosNoFacturados, totalFacturas: totalFacturas };
+        }
+        
+        function renderPagosPendientes() {
+            const pend = calcularPendientes();
+            let totalGeneral = pend.reservas + pend.servicios + pend.eventos + pend.consumos + pend.totalFacturas;
+            let htmlTotal = `<h4>Total por cobrar: <span>$${totalGeneral.toLocaleString()}</span></h4>`;
+            document.getElementById("totalPendientes").innerHTML = htmlTotal;
+            let detalle = `<table>
+                            <thead><tr><th>Categoría</th><th>Monto Pendiente</th></tr></thead>
+                            <tbody>
+                                <tr><td>Reservas/Habitaciones</td><td>$${pend.reservas.toLocaleString()}</td></tr>
+                                <tr><td>Servicios</td><td>$${pend.servicios.toLocaleString()}</td></tr>
+                                <tr><td>Eventos</td><td>$${pend.eventos.toLocaleString()}</td></tr>
+                                <tr><td>Consumos Diarios</td><td>$${pend.consumos.toLocaleString()}</td></tr>
+                                <tr><td><strong>Facturas Pendientes</strong></td><td><strong>$${pend.totalFacturas.toLocaleString()}</strong></td></tr>
+                            </tbody>
+                          </table>`;
+            document.getElementById("detallePendientes").innerHTML = detalle;
+        }
+        
+        // Cargar selector de clientes
+        function cargarSelectorClientes() {
+            let select = document.getElementById("selectorCliente");
+            select.innerHTML = '<option value="">-- Seleccione un cliente --</option>';
+            hotelData.clientes.forEach(c => {
+                let option = document.createElement("option");
+                option.value = c.id;
+                option.textContent = `${c.apellido_nombre} (${c.contacto || ''})`;
+                select.appendChild(option);
+            });
+        }
+        
+        // Mostrar historial completo de un cliente
+        function mostrarHistorialCliente(idCliente) {
+            if (!idCliente) return;
+            let cliente = hotelData.clientes.find(c => c.id == idCliente);
+            if (!cliente) return;
+            
+            let reservas = hotelData.reservas.filter(r => r.id_cliente == idCliente);
+            let cargos = hotelData.cargos_diarios.filter(c => c.id_cliente == idCliente);
+            let servicios = hotelData.servicios_contratados.filter(s => s.id_cliente == idCliente);
+            let eventos = hotelData.eventos_contratados.filter(e => e.id_cliente == idCliente);
+            
+            let html = `<h4>Historial de ${cliente.apellido_nombre}</h4>`;
+            
+            html += `<h5>Reservas</h5><table><thead><tr><th>ID</th><th>Habitación</th><th>Fechas</th><th>Estado</th></tr></thead><tbody>`;
+            reservas.forEach(r => {
+                html += `<tr><td>${r.id}</td><td>${r.id_habitacion}</td><td>${r.fecha_ini} a ${r.fecha_fin}</td><td>${r.estado}</td></tr>`;
+            });
+            html += `</tbody></table>`;
+            
+            html += `<h5>Consumos Diarios</h5><table><thead><tr><th>Fecha</th><th>Descripción</th><th>Monto</th></tr></thead><tbody>`;
+            cargos.forEach(c => {
+                html += `<tr><td>${c.fecha}</td><td>${c.descripcion}</td><td>$${c.monto}</td></tr>`;
+            });
+            html += `</tbody></table>`;
+            
+            html += `<h5>Servicios Contratados</h5><table><thead><tr><th>Fecha</th><th>Servicio</th><th>Monto</th><th>Estado</th></tr></thead><tbody>`;
+            servicios.forEach(s => {
+                let servNombre = hotelData.tipos_servicio.find(ts => ts.id == s.id_tipo_servicio)?.nombre || "Desconocido";
+                html += `<tr><td>${s.fecha_solicitud}</td><td>${servNombre}</td><td>$${s.precio_total}</td><td>${s.estado}</td></tr>`;
+            });
+            html += `</tbody></table>`;
+            
+            html += `<h5>Eventos Contratados</h5><table><thead><tr><th>Fecha</th><th>Evento</th><th>Monto</th></tr></thead><tbody>`;
+            eventos.forEach(e => {
+                html += `<tr><td>${e.fecha}</td><td>${e.nombre_evento}</td><td>$${e.costo_total}</td></tr>`;
+            });
+            html += `</tbody></table>`;
+            
+            document.getElementById("historialCliente").innerHTML = html;
+        }
+        
+        // Inicializar eventos y renderizados
+        document.getElementById("btnActualizarIngresos").addEventListener("click", renderGraficoIngresos);
+        document.getElementById("btnVerHistorial").addEventListener("click", () => {
+            let id = parseInt(document.getElementById("selectorCliente").value);
+            if (id) mostrarHistorialCliente(id);
+            else alert("Seleccione un cliente válido");
+        });
+        
+        // Fijar fecha hasta por defecto al día actual
+        const hoy = new Date().toISOString().slice(0,10);
+        if (!document.getElementById("fechaHasta").value) document.getElementById("fechaHasta").value = hoy;
+        
+        renderGraficoIngresos();
+        renderRankingHabitaciones();
+        renderPagosPendientes();
+        cargarSelectorClientes();
+    </script>
+</body>
+</html>

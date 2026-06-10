@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Gestión Hotel Six Seven</title>
+    <link rel="stylesheet" href="styles.css">
+    <!-- Fuente similar a la referencia (Poppins) -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header class="main-header">
+        <div class="container">
+            <h1 class="logo">GESTION HOTELERA</h1>
+            <nav class="main-nav">
+                <ul>
+                    <li><a href="#" class="nav-link" data-section="admin">Administrador</a></li>
+                    <li><a href="#" class="nav-link" data-section="recepcion">Recepcionista</a></li>
+                    <li><a href="#" class="nav-link" data-section="gerente">Gerente</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section class="hero">
+            <div class="container">
+                <div class="hero-content">
+                    <h2>SIX SEVEN</h2>
+                    <p>Bienvenido al sistema integral de gestión hotelera. Administre, reciba y analice con facilidad.</p>
+                    <p>(A la vaca se la come de a bifes muchachos.)</p>
+                    <div class="hero-buttons">
+                        <button class="btn btn-primary" data-section="admin" onclick="location.href='admin.html'">Panel Administrador</button>
+                        <button class="btn btn-secondary" data-section="recepcion" onclick="location.href='recepcion.html'">Módulo Recepcionista</button>
+                        <button class="btn btn-accent" data-section="gerente" onclick="location.href='gerente.html'">Reportes Gerente</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="main-footer">
+        <div class="container">
+            <p>&copy; 2026 Gestión Hotel Six Seven - Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
